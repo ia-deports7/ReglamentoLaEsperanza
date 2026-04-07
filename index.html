@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tribunal Deportivo IA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #007bff;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #e9f5ff;
+    }
+
+    .loading {
+      text-align: center;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>⚖️ Tribunal Deportivo IA</h2>
+
+  <textarea id="caso" placeholder="Ej: Tarjeta roja por agresión verbal al árbitro..."></textarea>
+
+  <button onclick="analizar()">Analizar sanción</button>
+
+  <div class="loading" id="loading">Analizando...</div>
+
+  <div class="result" id="resultado" style="display:none;">
+    <p><strong>Artículo:</strong> <span id="articulo"></span></p>
+    <p><strong>Sanción:</strong> <span id="sancion"></span></p>
+    <p><strong>Justificación:</strong> <span id="justificacion"></span></p>
+  </div>
+</div>
+
+<script>
+async function analizar() {
+  const caso = document.getElementById("caso").value;
+
+  if (!caso) {
+    alert("Ingrese el caso");
+    return;
+  }
+
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("resultado").style.display = "none";
+
+  try {
+    const response = await fetch("https://TU-N8N/webhook/sanciones", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ caso })
+    });
+
+    const data = await response.json();
+
+    document.getElementById("articulo").innerText = data.articulo || "N/A";
+    document.getElementById("sancion").innerText = data.sancion || "N/A";
+    document.getElementById("justificacion").innerText = data.justificacion || "N/A";
+
+    document.getElementById("resultado").style.display = "block";
+
+  } catch (error) {
+    alert("Error al conectar con el servidor");
+    console.error(error);
+  }
+
+  document.getElementById("loading").style.display = "none";
+}
+</script>
+
+</body>
+</html>
